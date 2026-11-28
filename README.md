@@ -2,6 +2,10 @@
 
 Code and results for the paper *Epileptic Seizure Detection in Imbalanced Scalp EEG: A Comparative Analysis of Advanced Deep Learning Architectures* (A. Solia, E. Dwedar, Z. Mohamed, A. Anter), accepted at JAC-ECC 2026.
 
+**[Explore the interactive codebase map →](https://ziadmohamdd.github.io/EEG-Seizure-Detection-CHB-MIT-Multi-Model-Pipeline/map/)** · [Architecture map section](#architecture-map)
+
+[![Interactive codebase map of the EEG seizure detection pipeline](docs/images/codebase_map.png)](https://ziadmohamdd.github.io/EEG-Seizure-Detection-CHB-MIT-Multi-Model-Pipeline/map/)
+
 Six deep architectures are trained on band-power features from the
 [CHB-MIT Scalp EEG Database](https://physionet.org/content/chbmit/1.0.0/) under
 one protocol, on two datasets with three optimizers (36 trials). Each trial is scored three ways:
@@ -48,6 +52,12 @@ the same recordings. They are not a measure of performance on unseen patients.
 4. Run `03b` for the paired ECG experiment and `09` for the leaderboard.
 
 All notebooks were run on Google Colab with an NVIDIA Tesla T4 GPU (16 GB). Raw `.edf` files, the generated CSVs and the checkpoints are not included (size).
+
+## Architecture map
+
+An interactive map of the code, made with [Floorplan](https://github.com/haydenschmitty/floorplan): every notebook, what it does, and how the notebooks pass data to each other through the Google Drive folder. Floorplan reads Python files, so the map shows each notebook's code under its name with `.py` in place of `.ipynb`.
+
+**[Open the interactive codebase map →](https://ziadmohamdd.github.io/EEG-Seizure-Detection-CHB-MIT-Multi-Model-Pipeline/map/)**
 
 ## Data
 
