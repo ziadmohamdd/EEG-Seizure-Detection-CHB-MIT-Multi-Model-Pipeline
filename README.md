@@ -17,6 +17,33 @@ as a network input.
 of the same seizure appear in training and test sets. Results describe window-level separability within
 the same recordings. They are not a measure of performance on unseen patients.
 
+## Version 2 pipeline (`esd/`)
+
+The notebooks below produced the published results and are kept unchanged. New work uses the `esd` package, run from `Phases/11_Improved_Pipeline_v2.ipynb` or the command line. **No v2 results on real data have been added yet.**
+
+What was wrong in the notebooks and what v2 does:
+
+| Problem | v2 |
+|---|---|
+| Features were scaled by `std + 1e-8`, but band power in V²/Hz has a standard deviation below 1e-8, so inputs were squashed towards zero | Log power in µV²/Hz, scaled by the true standard deviation |
+| Random window split puts overlapping windows of one seizure in train and test | Folds split by patient (chb01 and chb21 are one person); thresholds chosen on separate validation patients |
+| Average reference mixed ECG into bipolar EEG channels | No re-reference |
+| 500 µV rule deleted 40% of windows | Windows are kept and their amplitude is stored |
+| Missing channels were filled with zeros | Rebuilt from a common reference where possible, otherwise marked missing |
+| 60 Hz mains noise inside the gamma band | Notch filter |
+| Early stopping on Keras' binned AUC | Exact AUC |
+| No model saw more than one 4 s window | Sequence models over the previous 34 s |
+
+Models: the six originals; logistic regression, random forest, gradient boosting; `mlp`, `channel_transformer`, `gcn` on one window; `seq_bilstm`, `gcn_bilstm`, `tcn`, `seq_conformer`, `mamba` on sequences. Scores: AUC, AUPRC, seizures detected, false alarms per hour and detection delay.
+
+```bash
+pip install -r requirements.txt
+python -m pytest
+python -m esd.preprocess --data-root <chbmit/1.0.0> --out features --jobs 2
+python -m esd.train --data features --models all --split patient --folds 5 --seeds 0,1,2 --out runs/patient
+python -m esd.summarize runs/patient
+```
+
 ## Files
 
 ### `Phases/`

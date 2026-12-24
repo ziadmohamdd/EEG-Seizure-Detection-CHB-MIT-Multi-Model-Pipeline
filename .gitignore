@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+runs/
+features/
+demo_*/
+dataset_*.csv
+*.edf
+*.keras

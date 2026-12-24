@@ -1,0 +1,10 @@
+tensorflow>=2.18
+numpy
+scipy
+pandas
+scikit-learn>=1.5
+mne>=1.7
+joblib
+# tests only
+pytest
+edfio
