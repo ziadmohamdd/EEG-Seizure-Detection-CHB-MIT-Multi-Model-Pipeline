@@ -87,3 +87,31 @@ def test_broken_file_is_reported(tmp_path):
     bad = tmp_path / "chb01_02.edf"
     bad.write_bytes(b"not an edf")
     assert process_file(str(bad), [], tmp_path)["status"] == "failed"
+
+
+# Channel lists of the three chb12 recordings that have no bipolar channels (from chb12-summary.txt).
+CS2 = ("F7 T7 P7 - FP1 F3 C3 P3 O1 - FZ CZ PZ - FP2 F4 C4 P4 O2 - F8 T8 P8 - C2 C6 CP2 CP4 CP6").split()
+PLAIN = ("F7 T7 P7 - FP1 F3 C3 P3 01 - FZ CZ PZ - FP2 F4 C4 P4 O2 - F8 T8 P8 EKG1-CHIN C2 C6 CP2 CP4 CP6").split()
+
+
+def _mne_names(labels):
+    """MNE numbers repeated labels: '-' -> '--0', '--1', ..."""
+    seen, out = {}, []
+    for x in labels:
+        if labels.count(x) > 1:
+            seen[x] = seen.get(x, -1) + 1
+            x = f"{x}-{seen[x]}"
+        out.append(x)
+    return out
+
+
+def test_chb12_referential_records_are_fully_rebuilt():
+    from esd.constants import CHANNELS
+    from esd.preprocess import resolve_montage
+
+    for labels in ([c if c == "-" else f"{c}-CS2" for c in CS2], PLAIN):
+        got = resolve_montage(_mne_names(labels))
+        clean = [x.replace("-CS2", "").replace("01", "O1") for x in labels]
+        for ch in CHANNELS:
+            a, b = ch.split("-")
+            assert got[ch] == ("diff", clean.index(a), clean.index(b)), (ch, got[ch])

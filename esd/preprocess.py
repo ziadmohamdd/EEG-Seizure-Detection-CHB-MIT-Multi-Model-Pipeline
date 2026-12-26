@@ -41,10 +41,12 @@ def resolve_montage(names):
     """Map each standard derivation to ('direct', i), ('diff', i, j) or None.
 
     MNE renames duplicated labels with a running number (T8-P8 -> T8-P8-0, T8-P8-1).
+    In chb12_28 and chb12_29 the O1 electrode is typed "01", with a zero.
     """
     index = {}
     for i, raw_name in enumerate(names):
         name = raw_name.upper().strip()
+        name = re.sub(r"^01(?=-|$)", "O1", name)
         index.setdefault(name, i)
         index.setdefault(re.sub(r"-\d+$", "", name), i)
     refs = {}
@@ -137,7 +139,7 @@ def process_file(edf, intervals, out_dir):
     try:
         raw = mne.io.read_raw_edf(edf, preload=True, verbose="ERROR")
         rec = process_raw(raw, intervals)
-    except Exception as err:                          # one bad file must not stop 663 others
+    except Exception as err:                          # one bad file must not stop the others
         return dict(record=out.stem, status="failed", error=f"{type(err).__name__}: {err}")
     if rec is None:
         return dict(record=out.stem, status="no usable derivation or too short")
